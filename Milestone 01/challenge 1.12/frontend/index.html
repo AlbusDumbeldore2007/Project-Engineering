@@ -9,11 +9,21 @@
 <body>
     <div class="chat-container">
         <header>
-            <h1>AI Chatbot</h1>
+            <div class="header-content">
+                <h1>AI Chatbot</h1>
+                <span id="statusIndicator" class="status-badge" title="Server Status">● Online</span>
+            </div>
+            <div class="settings-bar" id="settingsBar">
+                <input type="text" id="backendUrlInput" placeholder="Backend URL (e.g. http://localhost:3000)">
+                <button id="saveUrlBtn">Connect</button>
+            </div>
         </header>
 
         <div id="chatDisplay" class="chat-display">
             <!-- Messages will appear here -->
+            <div class="message assistant">
+                👋 Hello! I am your AI Chatbot. Ask me anything—I keep full context of our conversation.
+            </div>
         </div>
 
         <div class="input-area">
