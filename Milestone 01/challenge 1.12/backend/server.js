@@ -20,18 +20,51 @@ app.get('/health', (req, res) => {
 
 /**
  * AI Chat Route
- * This is where the magic happens.
+ * Calls OpenRouter API with full conversation history
  */
 app.post('/chat', async (req, res) => {
-  // TODO: Implement the AI chat route
-  // 1. Extract `messages` from req.body
-  // 2. Read API key from process.env.OPENROUTER_API_KEY
-  // 3. POST to https://openrouter.ai/api/v1/chat/completions
-  //    with Authorization: Bearer <key> and the messages array
-  // 4. Return the AI reply as { reply: "..." }
-  
-  // Placeholder response (will be replaced by student)
-  res.status(501).json({ error: "Method Not Implemented" });
+  try {
+    const { messages } = req.body;
+
+    if (!messages || !Array.isArray(messages)) {
+      return res.status(400).json({ error: "Invalid request: 'messages' array is required." });
+    }
+
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ error: "OPENROUTER_API_KEY is not configured on the server." });
+    }
+
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'openai/gpt-4o-mini',
+        messages: messages
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('OpenRouter API error:', data);
+      return res.status(response.status).json({ 
+        error: (data.error && data.error.message) || data.error || "Failed to communicate with AI provider." 
+      });
+    }
+
+    const reply = data.choices && data.choices[0] && data.choices[0].message
+      ? data.choices[0].message.content
+      : (data.choices && data.choices[0] && data.choices[0].text) || "No response received.";
+
+    res.json({ reply });
+  } catch (error) {
+    console.error('Server error in /chat:', error);
+    res.status(500).json({ error: error.message || "Internal server error" });
+  }
 });
 
 app.listen(PORT, () => {

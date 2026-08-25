@@ -1,3 +1,8 @@
+// Backend API Endpoint
+const API_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
+    ? 'http://localhost:3000/chat'
+    : 'https://ai-chatbot-backend-kalvium.onrender.com/chat';
+
 // Conversation history (full context)
 const messages = [];
 
@@ -16,6 +21,7 @@ function renderMessage(role, content) {
     
     // Auto-scroll to bottom
     chatDisplay.scrollTop = chatDisplay.scrollHeight;
+    return messageDiv;
 }
 
 /**
@@ -31,14 +37,49 @@ async function sendMessage() {
     // 2. Render user bubble
     renderMessage("user", text);
 
-    // 3. Clear input
+    // 3. Clear input & disable UI during request
     messageInput.value = "";
+    messageInput.disabled = true;
+    sendBtn.disabled = true;
 
-    // TODO: Call your backend /chat route here
-    // Send the full `messages` array — not just the latest message
-    // Hint: fetch('http://localhost:3000/chat', { method: 'POST', ... })
-    // On response: add { role: 'assistant', content: reply } to messages
-    // Render the assistant bubble in chatDisplay
+    // Show temporary thinking bubble
+    const thinkingMessage = renderMessage("assistant", "Thinking...");
+
+    try {
+        // Send full conversation history to backend proxy
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ messages: messages })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Failed to get response from server');
+        }
+
+        const reply = data.reply;
+
+        // Remove temporary placeholder
+        thinkingMessage.remove();
+
+        // 4. Add assistant response to history
+        messages.push({ role: "assistant", content: reply });
+
+        // 5. Render assistant bubble
+        renderMessage("assistant", reply);
+    } catch (error) {
+        console.error('Error fetching chat response:', error);
+        thinkingMessage.textContent = `Error: ${error.message}`;
+        thinkingMessage.style.color = "#ff7b72";
+    } finally {
+        messageInput.disabled = false;
+        sendBtn.disabled = false;
+        messageInput.focus();
+    }
 }
 
 // Event Listeners
