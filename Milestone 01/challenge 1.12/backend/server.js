@@ -43,11 +43,13 @@ app.post('/chat', async (req, res) => {
 
     // Check if OpenRouter key is configured
     if (openRouterKey && openRouterKey !== 'your-openrouter-api-key-here') {
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      let response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${openRouterKey}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://github.com/kalviumcommunity/Project-Engineering',
+          'X-Title': 'AI Chatbot Challenge'
         },
         body: JSON.stringify({
           model: 'openai/gpt-4o-mini',
@@ -55,7 +57,26 @@ app.post('/chat', async (req, res) => {
         })
       });
 
-      const data = await response.json();
+      let data = await response.json();
+
+      // If credits are 0 on OpenRouter for gpt-4o-mini, automatically fallback to active free models
+      if (!response.ok && (response.status === 402 || (data.error && (JSON.stringify(data.error).toLowerCase().includes('credit') || JSON.stringify(data.error).toLowerCase().includes('unavailable'))))) {
+        console.log('OpenRouter gpt-4o-mini requires credits, automatically using free model nvidia/nemotron-3.5-lightning:free...');
+        response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openRouterKey}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': 'https://github.com/kalviumcommunity/Project-Engineering',
+            'X-Title': 'AI Chatbot Challenge'
+          },
+          body: JSON.stringify({
+            model: 'nvidia/nemotron-3.5-lightning:free',
+            messages: messages
+          })
+        });
+        data = await response.json();
+      }
 
       if (!response.ok) {
         console.error('OpenRouter API error:', data);
