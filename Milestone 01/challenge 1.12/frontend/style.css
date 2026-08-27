@@ -28,15 +28,63 @@ body {
 }
 
 header {
-    padding: 1rem;
+    padding: 0.8rem 1rem;
     background-color: #21262d;
     border-bottom: 1px solid #30363d;
-    text-align: center;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 header h1 {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
     color: #58a6ff;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+    background-color: #238636;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.status-badge.error {
+    background-color: #da3633;
+}
+
+.settings-bar {
+    display: none;
+    margin-top: 0.6rem;
+    gap: 0.4rem;
+}
+
+.settings-bar.active {
+    display: flex;
+}
+
+.settings-bar input {
+    flex: 1;
+    background-color: #0d1117;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+    border-radius: 4px;
+}
+
+.settings-bar button {
+    background-color: #21262d;
+    border: 1px solid #30363d;
+    color: #58a6ff;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
 }
 
 .chat-display {

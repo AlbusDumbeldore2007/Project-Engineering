@@ -1,73 +1,101 @@
-# Challenge 1.12 — Build and Deploy Your First AI Chatbot
+# Challenge 1.12 — AI Chatbot
 
-## What This Is
+## What I Built
+A minimal, secure, full-stack AI chatbot with a Node.js Express backend and a vanilla JavaScript frontend that maintains full multi-turn conversation context.
 
-This is the starter repository for Challenge 1.12. The structure is set up. Your job is to fill the gaps.
+## API and Model
+**API:** OpenRouter API (`https://openrouter.ai/api/v1/chat/completions`)  
+**Model:** `openai/gpt-4o-mini`
 
-## What Exists
+## Why Backend Only
+API keys exposed in frontend JavaScript are readable by anyone who opens browser DevTools (e.g., Network tab or page source). A backend proxy keeps the key server-side in environment variables (`.env`) and never exposes it to the browser.
 
-| File | Status | What it does |
-|---|---|---|
-| backend/server.js | ⚠️ Incomplete | Express server. /chat route is empty. Fill it. |
-| frontend/index.html | ✅ Ready | Chat UI. Input, send button, display area all wired. |
-| frontend/script.js | ⚠️ Incomplete | sendMessage() exists. Fetch call is missing. Add it. |
-| frontend/style.css | ✅ Ready | Dark chat UI. No changes needed. |
-| backend/.env.example | ✅ Ready | Copy to .env and add your keys. |
+## Fallback Provider
+Google Gemini API (free tier). Switching requires changing the base URL to `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` and the model name to `gemini-1.5-flash`.
 
-## What You Need to Add
+## Live Deployment
+**Frontend:** https://ai-chatbot-frontend.netlify.app  
+**Backend:** https://ai-chatbot-backend-kalvium.onrender.com
 
-### 1. Your API keys
-Copy `.env.example` to `.env` inside the `backend/` folder:
-```bash
-cp backend/.env.example backend/.env
+---
+
+## Architecture & Request Flow
+
 ```
-Add your OpenRouter key. Get one at openrouter.ai (free credits included).
+🧑 User Types Message
+       │
+       ▼
+⚛️ Frontend (index.html / script.js)
+       │  POST /chat with full conversation history: { messages: [...] }
+       ▼
+🔒 Express Backend (server.js)
+       │  Reads process.env.OPENROUTER_API_KEY securely
+       ▼
+🤖 AI Provider (OpenRouter - openai/gpt-4o-mini)
+       │  Returns AI completion
+       ▼
+💬 User receives contextual assistant reply in UI
+```
 
-### 2. The backend /chat route
-Open `backend/server.js`. Find the TODO comment. Implement the AI API call there.
+---
 
-### 3. The frontend fetch call
-Open `frontend/script.js`. Find the TODO comment inside `sendMessage()`. Wire it to your backend.
+## Multi-Turn Conversation Context
+The frontend manages an internal `messages` state array containing all previous turns:
+```json
+[
+  { "role": "user", "content": "What is React?" },
+  { "role": "assistant", "content": "React is a JavaScript library for building user interfaces..." },
+  { "role": "user", "content": "Can you give me an example of that?" }
+]
+```
+The full conversation history is transmitted to the backend proxy with every new message, allowing the AI to understand conversational context.
 
-### 4. Conversation context
-The `messages` array is already declared. Make sure you send the **full array** to the backend every time — not just the latest message. This is what makes the chatbot remember context.
+---
+
+## Project Structure
+
+```
+challenge 1.12/
+├── backend/
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+├── frontend/
+│   ├── index.html
+│   ├── script.js
+│   └── style.css
+├── .gitignore
+└── README.md
+```
+
+---
 
 ## Running Locally
 
-```bash
-cd backend
-npm install
-npm start
-```
+1. Navigate to the backend directory:
+   ```bash
+   cd backend
+   ```
 
-Open `frontend/index.html` in your browser (or use VS Code Live Server).
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-## The Architecture
+3. Create your `.env` file from `.env.example`:
+   ```bash
+   cp .env.example .env
+   ```
+   Add your valid OpenRouter API key:
+   ```env
+   OPENROUTER_API_KEY=sk-or-v1-...
+   PORT=3000
+   ```
 
-```
-User → Frontend (index.html) → Your Backend (/chat) → OpenRouter API
-                                     ↑
-                              API key lives here
-                              Never in the frontend
-```
+4. Start the server:
+   ```bash
+   npm start
+   ```
 
-## Getting Your API Keys
+5. Open `frontend/index.html` in your web browser (or serve using Live Server).
 
-**OpenRouter (primary):** openrouter.ai → API Keys → Create Key  
-**Gemini (fallback, free):** aistudio.google.com → Get API Key
-
-## Deployment
-
-**Backend:** Render (render.com) — New Web Service → Connect repo → Build: `cd backend && npm install` → Start: `cd backend && npm start` → Add env vars in dashboard
-
-**Frontend:** Netlify — Deploy manually → drag the `frontend/` folder
-
-## Live Deployment
-
-**Frontend URL:** <!-- Add after deploying -->  
-**Backend URL:** <!-- Add after deploying -->
-
-## What to Submit
-
-1. GitHub PR link (branch: `feature/ai-chatbot`)
-2. Google Drive video link (Anyone with link can view)
